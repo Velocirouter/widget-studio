@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widget Studio · BrightSign widgets</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#152c46;font:15px/1.5 Manrope,Arial,sans-serif}
+nav,section,details{background:white;border:1px solid #dce4ed}
+nav{border-width:0 0 1px}
+.bar,main{width:min(1240px,94%);margin:auto}
+.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar{height:72px}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;letter-spacing:-.8px}
+svg{width:38px;height:38px}
+main{display:grid;grid-template-columns:355px 1fr;gap:26px;padding:32px 0}
+section,details{border-radius:16px;padding:21px;margin-bottom:15px}
+h1,h2{font-size:18px;letter-spacing:-.45px;margin:0}
+h1{font-size:21px}
+label,summary{font-weight:700;display:block}
+summary{cursor:pointer;font-size:16px;display:list-item}
+label{font-size:13px;margin-top:16px}
+input,select,button{font:inherit;color:inherit;border:1px solid #cdd8e5;background:white;padding:10px 12px;border-radius:9px;min-width:0}
+input,select{display:block;width:100%;margin-top:6px;font-size:14px;font-weight:500}
+input:focus,select:focus{outline:2px solid #4994ff}
+.row label{flex:1;min-width:0}
+button{cursor:pointer;font-weight:700;font-size:13px}
+button:hover{background:#eef5ff}
+.primary{background:#125bda;color:white;border:0;padding:13px 21px;font-size:15px}
+.primary:hover{background:#104ab0}
+button:disabled{opacity:.55}
+#lookup{width:100%;margin-top:14px;color:#125bda}
+p,small{color:#596d83;font-size:13px;margin:9px 0 0}
+#result,#status{color:#1957a5;overflow-wrap:anywhere}
+#matches button{display:block;width:100%;text-align:left;margin-top:4px;line-height:1.4}
+#matches button:focus{background:#eef5ff}
+#credit{font-size:11px}
+#credit a{color:inherit}
+#preview{position:sticky;top:18px;align-self:start;min-width:0}
+iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#263e53;border-radius:11px;margin:18px 0}
+.tag{font-size:12px;color:#137560;background:#e4f7ef;padding:5px 10px;border-radius:20px;font-weight:700}
+#preview section{box-shadow:0 6px 22px #15396308}
+#preview small{margin:0}
+input[type=color]{height:42px;padding:4px}
+[hidden]{display:none!important}
+@media(max-width:850px){main{display:flex;flex-direction:column;gap:0}#preview{position:static;order:-1;width:100%}section,details{padding:15px}.bar{height:60px}.primary{padding:11px;font-size:13px}}
+
+.mark{background:#125bda;color:white;padding:1px 9px;border-radius:10px;font-size:26px}
+textarea{width:100%;padding:10px;border:1px solid #cdd8e5;border-radius:8px;font:inherit}
+input[type=checkbox]{display:inline;width:auto;accent-color:#125bda}
+input[type=range]{padding:0;accent-color:#125bda}
+#stage{position:relative;overflow:hidden;cursor:move;touch-action:none;margin:18px auto;border-radius:10px;background:#263e53;max-width:100%}
+#stage:fullscreen{width:100%!important;height:100%!important;border-radius:0}
+#screen{position:absolute;top:50%;left:50%;transform-origin:center;margin:0;pointer-events:none;border-radius:0;background:transparent}
+#palette{display:flex;gap:6px;margin-top:10px}
+#palette button{height:34px;flex:1}
+dialog{width:min(980px,95vw);border:0;border-radius:18px;padding:24px;color:inherit}
+dialog::backdrop{background:#06172c99}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px;margin-top:20px}
+#cards iframe{pointer-events:none;margin:0 0 8px}
+#cards button{min-width:0;overflow-wrap:anywhere}
+#health,#center{margin-top:14px}
+#preview .row,.bar{flex-wrap:wrap}
+@media(max-width:550px){.bar{height:auto;padding:10px 0}.brand{font-size:17px}.bar button{padding:7px}.row{gap:6px}}
+</style>
+</head>
+<body>
+<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.0.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
+<dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="cards"></div></dialog>
+<main>
+<form id="settings">
+<section>
+<div class="row"><h1>Design</h1><button type="button" id="gallery">Browse templates</button></div>
+<label>Widget<select id="kind"></select></label>
+<label>Template<select id="template"></select></label>
+<div id="weather"><label>Find a site<input id="search" type="search" autocomplete="off" placeholder="Street address or city, state" aria-controls="matches"></label>
+<div id="matches"></div>
+<p id="hint" role="status"></p>
+<p id="credit">Searches use <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+<label>Display location<input id="place" required maxlength="32" value="Elkton, KY" pattern=".*\S.*"></label>
+<div class="row">
+<label>Latitude<input type="number" id="lat" required min="-90" max="90" step="any" value="36.8101"></label>
+<label>Longitude<input type="number" id="lon" required min="-180" max="180" step="any" value="-87.1580"></label>
+</div>
+<button type="button" id="lookup">Find station &amp; time zone</button>
+<p id="result" role="status"></p>
+<label>NWS station ID<input id="station" required pattern="[a-zA-Z0-9]{3,8}" value="KHOP"></label>
+<label id="nearbyField" hidden>Nearby stations<select id="nearby"></select></label>
+<button id="health" type="button">Check station freshness</button><p id="report"></p>
+<p>Use U.S. coordinates for weather.</p></div>
+<div id="content">
+<label id="titleLabel">Heading<input id="title" maxlength="90"></label>
+<label>Message<textarea rows="4" maxlength="600" id="message"></textarea></label>
+<label>Business hours · one line per day<textarea id="schedule" rows="7">Monday – Friday   8 AM – 5 PM
+Saturday   9 AM – Noon
+Sunday   Closed</textarea></label>
+<label>Event date and time (selected zone)<input type="datetime-local" id="target" required></label>
+<label>Website URL<input id="url" type="url" pattern="https?://.+" value="https://www.weather.gov/" maxlength="500" required></label>
+<label>RSS or Atom URL<input id="feed" type="url" pattern="https://.+" required placeholder="https://…"><small>Requires a feed that permits cross-origin requests.</small></label>
+<label>Clock face<select id="face"><option>Station</option><option>Midnight</option><option>Roman</option><option>Orbit</option><option>Minimal</option><option>Digital</option></select></label>
+<label><input type="checkbox" id="date" checked> Show date</label>
+<label><input type="checkbox" id="secondHand" checked> Show seconds</label>
+<label><input type="checkbox" id="military"> 24-hour digital time</label>
+</div>
+<label>Time zone<select id="zone" required></select></label>
+
+</section>
+<details open><summary>Appearance</summary>
+<label id="photoField">Background photo<input type="file" id="photo" accept="image/jpeg,image/png"></label>
+<button type="button" id="removePhoto" hidden>Remove custom photo</button>
+<div id="logoField">
+<label>Organization name<input id="organization" maxlength="90" placeholder="Enter a name to replace Summit"></label>
+<label>Custom logo<input type="file" id="logo" accept="image/jpeg,image/png"></label>
+<button type="button" id="removeLogo" hidden>Remove custom logo</button>
+<p>Enter a name, upload a logo, or use both. Leave both blank for the Summit logo.</p>
+</div>
+<label id="shadeField">Panel opacity (%)<input id="shade" type="number" min="0" max="100" required value="38"></label>
+<label>Primary color<input type="color" id="color" value="#ffffff"></label>
+<label>Clock accent<input type="color" id="accent" value="#ed6744"></label>
+
+<div id="palette"></div>
+<label>Background color<input id="back" type="color" value="#102339"></label>
+<label><input type="checkbox" id="transparent"> Transparent background</label>
+<label>Photo blur<input id="blur" type="range" max="20" value="0"></label>
+<label>Photo visibility<input id="opacity" type="range" value="100"></label>
+<label>Horizontal crop<input type="range" id="crop" value="50"></label>
+<label>Vertical crop<input type="range" id="vertical" value="50"></label>
+<label><input type="checkbox" id="contrast"> Auto contrast</label>
+<label>Corner radius<input type="range" id="radius" max="10" value="2"></label>
+<label>Font<select id="font"><option>Manrope</option><option>Arial</option><option>Georgia</option><option>monospace</option></select></label>
+<label>Text scale<input id="scale" type="range" min="50" max="130" value="100"></label>
+<label>Weight<select id="weight"><option value="">Template default</option><option>400</option><option>600</option><option>800</option></select></label>
+</details>
+<details open><summary>Screen & placement</summary>
+<p>Drag the preview to reposition the widget. Set the matching zone dimensions in BrightSign.</p>
+<label>Screen<select id="size"><option>1920 × 1080</option><option>1080 × 1920</option><option>3840 × 2160</option><option>Custom</option></select></label>
+<div class="row" id="dimensions"><label>Width<input id="width" type="number" value="1920" min="80" max="8192" required></label><label>Height<input id="height" type="number" value="1080" min="80" max="8192" required></label></div>
+<label>Horizontal offset<input type="range" id="x" min="-50" max="50" value="0"></label>
+<label>Vertical offset<input type="range" id="y" min="-50" max="50" value="0"></label>
+<button id="center" type="button">Reset position</button>
+</details>
+<details open id="play"><summary>Weather &amp; playback</summary>
+<label>Units<select id="unit"><option>°F</option><option>°C</option></select></label>
+<label><input type="checkbox" id="clock"> Add time and date</label>
+<label><input type="checkbox" id="showFeels" checked> Feels like</label>
+<label><input type="checkbox" id="showHumidity" checked> Humidity</label>
+<label><input type="checkbox" id="showRain" checked> Precipitation</label>
+<label><input type="checkbox" id="forecast" checked> Four-day forecast</label>
+<label>Transition<select id="transition"><option>Slide</option><option>Fade</option><option>Instant</option></select></label>
+<label>Current conditions (minutes)<input type="number" id="obs" min="5" max="60" value="10" required></label>
+<label>Forecast refresh (hours)<input type="number" id="hours" min="1" max="12" value="2" required></label>
+<label>Forecast toggle (seconds)<input type="number" id="seconds" min="3" max="120" value="10" required></label>
+<p id="usage"></p></details>
+</form>
+<div id="preview">
+<section>
+<div class="row"><h2>Widget preview</h2><button id="live">Use live weather</button></div>
+<div id="stage"><iframe id="screen" sandbox="allow-scripts" title="Weather widget preview"></iframe></div>
+<div class="row"><button id="toggle">Hide forecast</button><small id="mode"></small><button id="full">Fullscreen</button></div>
+</section>
+<section>
+<div class="row"><div><h2>BrightSign package</h2><small id="filename"></small></div><button id="save">Save design</button><button class="primary" id="download" form="settings">Download ZIP</button></div>
+<p role="status" id="status"></p>
+</section>
+<details><summary>How to use the ZIP</summary>
+<p>In BSN.cloud, open Content → New Component → Upload HTML Site / Node.js App. Select the ZIP and choose index.html. Leave “Upload as Internal Web Page” unchecked.</p>
+<p>Add the site to an HTML5 state in your presentation and publish to the intended player group. Weather uses api.weather.gov. News tickers need access to the selected feed.</p>
+</details>
+</div>
+</main>
+<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js"></script><script src="studio.js"></script><script src="editor.js"></script>
+</body></html>
