@@ -181,6 +181,7 @@ function build(preview){
   }
   const script='('+display.toString()+')('+JSON.stringify(c).replaceAll('<','\\u003c')+');';
   html=html.replace('</style>',()=>css+'</style>').replace('</body>',()=>'<script>'+script+'</script></body>');
+  html=decorate(html,c,preview,result);
   if(preview)return html;
   result['index.html']=fflate.strToU8(html);
   return result;
@@ -196,7 +197,7 @@ function projectSettings(){
   if(!weather() || c.template!=='Branded')c.organization='';
   return c;
 }
-function packageDesign(){
+function singlePackage(){
   const bundle=build(false);
   const settings=projectSettings();
   const images={};
@@ -241,7 +242,7 @@ function legacyProject(parts){
   }
   return {settings,images,version:1};
 }
-async function restore(bytes){
+async function decodeWidget(bytes){
   let total=0;
   const parts=fflate.unzipSync(bytes,{filter:entry=>{
     if(!/^(index\.html|widget\.json|(logo|photo)\.(png|jpg))$/.test(entry.name))return false;
@@ -252,6 +253,7 @@ async function restore(bytes){
   const {settings,images,version}=parts['widget.json']?JSON.parse(fflate.strFromU8(parts['widget.json'])):legacyProject(parts);
   if(version!==1 || !settings || !images)throw Error('Unsupported project.');
   const next={};
+  if(settings.animated===undefined)settings.animated=false;
   for(const el of controls){
     const raw=settings[el.id];
     const check=el.cloneNode(true);
@@ -279,32 +281,14 @@ async function restore(bytes){
     await image.decode();
     next[id]={url,bytes:parts[name],name};
   }
-  cancelSearch();
-  lookupVersion++;
-  $('search').value='';
-  $('nearbyField').hidden=true;
-  $('result').textContent=$('report').textContent='';
-  for(const id of ['photo','logo']){
-    $(id).value='';
-    $(id).setCustomValidity('');
-    uploads[id]=next[id];
-  }
-  previousKind=settings.kind;
-  for(const el of controls){
-    if(el.type==='checkbox')el.checked=settings[el.id];
-    else el.value=settings[el.id];
-  }
-  $('palette').replaceChildren();
-  for(const id in next)analyze(id);
-  live=false;
-  update();
+  return {fields:settings,...next,lightness:.5};
 }
 $('import').onclick=()=>$('archive').click();
 $('archive').onchange=async()=>{
   const file=$('archive').files[0];
   if(!file)return;
   try{
-    if(file.size>27000000)throw Error('ZIP exceeds 27 MB.');
+    if(file.size>96000000)throw Error('ZIP exceeds 96 MB.');
     await restore(new Uint8Array(await file.arrayBuffer()));
     $('status').textContent='Design loaded.';
   }catch(e){$('status').textContent=e.message}
@@ -479,8 +463,4 @@ form.addEventListener('reset',()=>{
   $('report').textContent='';
   setTimeout(defaultDate,0);
 });
-configure();
-update();
-if(location.hash==='#clocks')selectDesign('Clock',null,'Orbit');
-if(location.hash==='#gallery')$('gallery').click();
 

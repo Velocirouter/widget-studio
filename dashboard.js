@@ -66,7 +66,7 @@ $('gallery').onclick=()=>{
 };
 let stack=[],cursor=-1,applying=false,lastKey='',lastTime=0;
 function snapshot(){
-  return {fields:config(),photo:uploads.photo,logo:uploads.logo,lightness};
+  return projectSnapshot();
 }
 function toolbarState(){
   $('undo').disabled=cursor<1;
@@ -77,7 +77,7 @@ function toolbarState(){
 function remember(){
   if(applying)return;
   const state=snapshot(),old=stack[cursor];
-  if(old && old.photo===state.photo && old.logo===state.logo && JSON.stringify(old.fields)===JSON.stringify(state.fields))return;
+  if(old && sameProject(old,state))return;
   const focus=document.activeElement;
   const key=drag?'drag':focus.matches('textarea,input[type=text],input:not([type]),input[type=range],input[type=number],input[type=color]')?focus.id:'';
   const now=Date.now();
@@ -104,6 +104,7 @@ function step(delta){
     if(el.type==='checkbox')el.checked=state.fields[el.id];
     else el.value=state.fields[el.id];
   }
+  restoreBoard(state);
   previousKind=state.fields.kind;
   lightness=state.lightness;
   $('palette').replaceChildren();
@@ -119,6 +120,7 @@ function step(delta){
 const renderStudio=update;
 update=function(){
   renderStudio();
+  syncBoard();
   remember();
   toolbarState();
 };
@@ -132,5 +134,5 @@ document.addEventListener('keydown',event=>{
     step(key==='y'||event.shiftKey?1:-1);
   }
 });
-update();
-if(location.hash==='#gallery')$('gallery').click();
+
+

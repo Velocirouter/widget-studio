@@ -64,9 +64,9 @@ dialog::backdrop{background:#06172c99}
 #preview .row,.bar{flex-wrap:wrap}
 @media(max-width:550px){.bar{height:auto;padding:10px 0}.brand{font-size:17px}.bar button{padding:7px}.row{gap:6px}}
 </style>
-<link rel="stylesheet" href="dashboard.css"></head>
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="canvas.css"></head>
 <body>
-<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.1.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
+<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.2.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
 <dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="cards"></div></dialog>
 <main>
 <form id="settings">
@@ -128,7 +128,9 @@ Sunday   Closed</textarea></label>
 <label>Vertical crop<input type="range" id="vertical" value="50"></label>
 <label><input type="checkbox" id="contrast"> Auto contrast</label>
 <label>Corner radius<input type="range" id="radius" max="10" value="2"></label>
-<label>Font<select id="font"><option>Manrope</option><option>Arial</option><option>Georgia</option><option>monospace</option></select></label>
+<label>Custom font<input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+ <button id="clearFont" hidden type="button">Remove font</button>
+ <label>Font<select id="font"><option>Manrope</option><option>Arial</option><option>Georgia</option><option>monospace</option></select></label>
 <label>Text scale<input id="scale" type="range" min="50" max="130" value="100"></label>
 <label>Weight<select id="weight"><option value="">Template default</option><option>400</option><option>600</option><option>800</option></select></label>
 </details>
@@ -141,7 +143,7 @@ Sunday   Closed</textarea></label>
 <button id="center" type="button">Reset position</button>
 </details>
 <details open id="play"><summary>Weather &amp; playback</summary>
-<label>Units<select id="unit"><option>°F</option><option>°C</option></select></label>
+<label><input id="animated" type="checkbox"> Animate weather icons</label><label>Units<select id="unit"><option>°F</option><option>°C</option></select></label>
 <label><input type="checkbox" id="clock"> Add time and date</label>
 <label><input type="checkbox" id="showFeels" checked> Feels like</label>
 <label><input type="checkbox" id="showHumidity" checked> Humidity</label>
@@ -156,9 +158,16 @@ Sunday   Closed</textarea></label>
 <div id="preview">
 <section>
 <div class="row"><h2>Weather</h2><button id="live">Use live weather</button></div>
-<div id="stage"><iframe id="screen" sandbox="allow-scripts" title="Weather widget preview"></iframe></div>
+<div id="canvasBar"><button id="compose">+ Multi-widget canvas</button><button id="profiles">Brand profiles</button><button id="check">Check ZIP</button></div>
+ <div id="stage"><div id="board" hidden></div><iframe id="screen" sandbox="allow-scripts" title="Weather widget preview"></iframe></div>
 <div class="row"><button id="toggle">Hide forecast</button><small id="mode"></small><button id="full">Fullscreen</button></div>
 </section>
+ <section id="layers" hidden>
+ <div class="row"><h2>Layers</h2><button id="addLayer">+ Add widget</button></div>
+ <div id="layerList"></div>
+ <div id="actions"><button id="backward">Move back</button><button id="forward">Move forward</button><button id="duplicate">Duplicate</button><button id="removeLayer">Remove</button><button id="solo">Keep selected only</button></div>
+ <p>Drag a category onto the canvas or choose Add widget. Drag a layer to move it and its corner to resize. Sidebar clicks change the selected layer.</p>
+ </section>
 <section>
 <div class="row"><div><h2>BrightSign HTML5</h2><small id="filename"></small></div><button id="save">Save design</button><button class="primary" id="download" form="settings">Download ZIP</button></div>
 <p role="status" id="status"></p>
@@ -169,6 +178,7 @@ Sunday   Closed</textarea></label>
 </details>
 </div>
 </main>
-<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js"></script><script src="studio.js"></script><script src="editor.js"></script>
-<script src="dashboard.js"></script></body></html>
+<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js"></script><script src="studio.js?v=120"></script><script src="editor.js?v=120"></script>
+<script src="dashboard.js?v=120"></script><script src="canvas.js?v=120"></script></body></html>
+
 

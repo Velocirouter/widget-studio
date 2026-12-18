@@ -15,3 +15,11 @@ Initial public release with 20 designs, local ZIP generation, editable projects,
 ### v1.1.0-beta
 
 Dashboard navigation, searchable templates, undo and redo, mobile layouts, and Deco, Marine and Solar SVG clocks.
+
+### v1.2.0-beta
+
+Combine up to ten widgets in the multi-widget canvas. Drag categories onto the preview or select Add widget. Use the corner handle or percentage fields to resize. Choose Download ZIP to package all layers together. Upload the root index.html as the entry point and preserve all layer folders.
+
+Import ZIP reopens an entire design. Export profile creates a portable branded template. Import it and choose Brand profiles → Save to reuse those colors, logo and font in another browser.
+
+Check ZIP inspects local references and flags network and playback requirements. Confirm nested HTML playback on the target BrightSign player.

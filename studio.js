@@ -110,7 +110,7 @@ function update() {
   $('filename').textContent = filename();
   $('status').textContent = '';
   clearTimeout(timer);
-  timer = setTimeout(() => { $('screen').srcdoc = build(true); }, 120);
+  timer = setTimeout(renderPreview, 120);
 }
 form.oninput = event => {
   const id = event.target.id;
@@ -322,7 +322,7 @@ form.onsubmit = event => {
     const zip = fflate.zipSync(packageDesign(),{level:0});
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([zip],{type:'application/zip'}));
-    link.download = filename();
+    link.download = projectName();
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href),60000);
     $('status').textContent = 'ZIP created. Choose index.html when uploading to BSN.cloud.';

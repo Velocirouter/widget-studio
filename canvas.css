@@ -1,0 +1,16 @@
+#canvasBar,#actions,#layerList{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#canvasBar button,#actions button,#layerList button{font-size:12px;padding:7px 10px}
+#compose,#addLayer,#layerList [aria-pressed=true]{background:#215ee8;color:white}
+#board,#board>div{position:absolute;touch-action:none}
+#board{inset:0}
+#board iframe{width:100%;height:100%;pointer-events:none;background:transparent;margin:0;border-radius:0}
+#board>div.selected{outline:2px solid #59e5fd;outline-offset:-2px}
+#board .selected span{position:absolute;bottom:0;right:0;height:18px;width:18px;border-radius:4px;background:#fff;border:3px solid #215ee8;cursor:nwse-resize}
+#stage:fullscreen #board .selected{outline:none}
+#stage:fullscreen #board span{display:none}
+#categories button{cursor:grab}
+#cards>div{display:flex;gap:5px;flex-wrap:wrap}
+#cards>p{grid-column:1/-1}
+#preview #layers p{font-size:12px}
+@media(max-width:620px){#canvasBar button{padding:6px;font-size:11px}#board .selected span{width:22px;height:22px}}
+#rectangle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rectangle label{margin:0}#rectangle input{padding:7px}
