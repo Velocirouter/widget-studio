@@ -66,7 +66,7 @@ function resize(){
   const [w,h]=value('size')==='Custom'?[+value('width')||1920,+value('height')||1080]:value('size').split(' × ').map(Number);
   const stage=$('stage');
   const ratio=w/h;
-  stage.style.width='min(100%, '+Math.round(53*ratio)+'vh)';
+  stage.style.width='min(100%, '+Math.round(60*ratio)+'vh)';
   stage.style.aspectRatio=w+'/'+h;
   const scale=Math.min(stage.clientWidth/w,stage.clientHeight/h);
   Object.assign($('screen').style,{width:w+'px',height:h+'px',transform:'translate(-50%,-50%) scale('+scale+')'});
@@ -76,10 +76,6 @@ $('full').onclick=()=> $('stage').requestFullscreen();
 $('removePhoto').onclick=()=>{
   $('photo').value='';
   $('photo').dispatchEvent(new Event('change'));
-};
-$('face').onchange=()=>{
-  $('accent').value=value('face')==='Orbit'?'#52ebc2':'#ed6744';
-  update();
 };
 $('logo').addEventListener('change',()=> $('palette').replaceChildren());
 $('center').onclick=()=>{ $('x').value=$('y').value=0; update(); };
@@ -366,7 +362,7 @@ function selectDesign(kind,template,face){
   $('kind').value=kind;
   $('template').value=template || 'Photo + glass';
   $('face').value=face || 'Station';
-  $('accent').value=face==='Orbit'?'#52ebc2':'#ed6744';
+  $('face').dispatchEvent(new Event('input'));
   $('opacity').value=['Clear photo','Depth blur'].includes(template)?62:100;
   $('transparent').checked=false;
   configure();
@@ -385,14 +381,14 @@ $('gallery').onclick=()=>{
     $('kind').value=kind;
     $('template').value=template||'Photo + glass';
     $('face').value=face||'Station';
-    $('accent').value=face==='Orbit'?'#52ebc2':'#ed6744';
+    $('face').dispatchEvent(new Event('input'));
     $('color').value=template==='Branded'?'#0059b8':'#ffffff';
     if(defaults[kind])[$('title').value,$('message').value]=defaults[kind];
     const button=document.createElement('button');
     const frame=document.createElement('iframe');
     frame.sandbox='allow-scripts';
     frame.tabIndex=-1;
-    frame.title=template||face||kind;
+    button.dataset.group=kind; frame.title=template||face||kind;
     frame.srcdoc=build(true);
     button.append(frame,face?face+' clock':template||kind);
     button.onclick=()=>{$('dialog').close();selectDesign(kind,template,face)};
@@ -487,3 +483,4 @@ configure();
 update();
 if(location.hash==='#clocks')selectDesign('Clock',null,'Orbit');
 if(location.hash==='#gallery')$('gallery').click();
+

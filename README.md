@@ -11,3 +11,7 @@ Address searches go to Photon. Weather requests use the National Weather Service
 ### v1.0.0-beta
 
 Initial public release with 20 designs, local ZIP generation, editable projects, and generic landscape and logo samples.
+
+### v1.1.0-beta
+
+Dashboard navigation, searchable templates, undo and redo, mobile layouts, and Deco, Marine and Solar SVG clocks.

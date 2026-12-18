@@ -56,8 +56,8 @@ function display(config) {
       digits.className='digits';
       everySecond(()=>digits.textContent=timeFormat.format(Date.now()));
     } else {
-      const dark = face === 'Midnight' || face === 'Orbit';
-      const ink = dark ? '#e5f4ff' : '#192e45';
+      const dark = ['Midnight','Orbit','Deco','Marine'].includes(face);
+      const ink = face==='Deco' ? '#f6d79b' : dark ? '#e5f4ff' : '#192e45';
       const accent = config.accent;
       const dial = document.createElementNS('http://www.w3.org/2000/svg','svg');
       dial.setAttribute('viewBox','-110 -110 220 220');
@@ -69,14 +69,38 @@ function display(config) {
         return part;
       }
       draw('circle',{r:102,fill:dark?'#0c192b':face==='Roman'?'#fff6dc':'#f9fbff',stroke:face==='Roman'?'#bf914d':ink,'stroke-width':3});
+      if(face==='Deco'){
+        draw('circle',{r:100,fill:'#0b3936',stroke:ink});
+        for(const r of [97,82,80]) draw('circle',{r,fill:'none',stroke:ink,'stroke-width':.65});
+        for(let angle=0;angle<360;angle+=30){
+          draw('path',{d:'M-3 -79 L0 -64 L3 -79Z',fill:ink,transform:'rotate('+angle+')'});
+        }
+      }
+      if(face==='Solar'){
+        draw('circle',{r:101,fill:'#fff3df'});
+        for(let i=0;i<12;i++){
+          draw('circle',{cy:-82,r:i%3===0?9:5,fill:i%3===0?accent:'#d6ad73',transform:'rotate('+i*30+')'});
+        }
+        draw('circle',{r:59,fill:'#f9dfb9'});
+      }
+      if(face==='Marine'){
+        draw('circle',{r:97,fill:'#12365b',stroke:'#71d9e4','stroke-width':5});
+        draw('path',{d:'M-6 -87 L6 -87 L0 -76Z',fill:accent});
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6;
+          draw('text',{x:51*Math.sin(a),y:-51*Math.cos(a)+3,fill:'#87e6ed','font-size':8,'text-anchor':'middle'}).textContent=i+12;
+        }
+      }
       const roman = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
       for (let i=0;i<60;i++) {
         const major = i%5===0;
-        if (!major && face==='Minimal') continue;
+        if (face==='Solar' || (!major && face==='Minimal')) continue;
         draw('line',{y1:-95,y2:major?-85:-92,stroke:ink,'stroke-width':major?2.6:.8,transform:'rotate('+i*6+')'});
         if (!major || face==='Minimal' || face==='Orbit') continue;
+        if(face==='Deco' && i%15!==0)continue;
         const a=i*Math.PI/30;
-        const label=draw('text',{x:72*Math.sin(a),y:-72*Math.cos(a)+5,'text-anchor':'middle',fill:ink,'font-size':face==='Roman'?12:14,'font-family':face==='Roman'?'Georgia':'Manrope'});
+        const radius=face==='Deco'?55:70;
+        const label=draw('text',{x:radius*Math.sin(a),y:-radius*Math.cos(a)+5,'text-anchor':'middle',fill:ink,'font-size':face==='Roman'?12:14,'font-family':['Roman','Deco'].includes(face)?'Georgia':'Manrope'});
         label.textContent=face==='Roman'?roman[i/5]:(i/5||12);
       }
       function hand(length,width,stroke) {

@@ -64,14 +64,14 @@ dialog::backdrop{background:#06172c99}
 #preview .row,.bar{flex-wrap:wrap}
 @media(max-width:550px){.bar{height:auto;padding:10px 0}.brand{font-size:17px}.bar button{padding:7px}.row{gap:6px}}
 </style>
-</head>
+<link rel="stylesheet" href="dashboard.css"></head>
 <body>
-<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.0.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
+<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.1.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
 <dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="cards"></div></dialog>
 <main>
 <form id="settings">
 <section>
-<div class="row"><h1>Design</h1><button type="button" id="gallery">Browse templates</button></div>
+<div class="row"><h1>Design</h1><button type="button" id="gallery">Templates</button></div>
 <label>Widget<select id="kind"></select></label>
 <label>Template<select id="template"></select></label>
 <div id="weather"><label>Find a site<input id="search" type="search" autocomplete="off" placeholder="Street address or city, state" aria-controls="matches"></label>
@@ -98,7 +98,7 @@ Sunday   Closed</textarea></label>
 <label>Event date and time (selected zone)<input type="datetime-local" id="target" required></label>
 <label>Website URL<input id="url" type="url" pattern="https?://.+" value="https://www.weather.gov/" maxlength="500" required></label>
 <label>RSS or Atom URL<input id="feed" type="url" pattern="https://.+" required placeholder="https://…"><small>Requires a feed that permits cross-origin requests.</small></label>
-<label>Clock face<select id="face"><option>Station</option><option>Midnight</option><option>Roman</option><option>Orbit</option><option>Minimal</option><option>Digital</option></select></label>
+<label>Clock face<select id="face"><option>Station</option><option>Midnight</option><option>Roman</option><option>Orbit</option><option>Minimal</option><option>Digital</option><option>Deco</option><option>Solar</option><option>Marine</option></select></label>
 <label><input type="checkbox" id="date" checked> Show date</label>
 <label><input type="checkbox" id="secondHand" checked> Show seconds</label>
 <label><input type="checkbox" id="military"> 24-hour digital time</label>
@@ -155,12 +155,12 @@ Sunday   Closed</textarea></label>
 </form>
 <div id="preview">
 <section>
-<div class="row"><h2>Widget preview</h2><button id="live">Use live weather</button></div>
+<div class="row"><h2>Weather</h2><button id="live">Use live weather</button></div>
 <div id="stage"><iframe id="screen" sandbox="allow-scripts" title="Weather widget preview"></iframe></div>
 <div class="row"><button id="toggle">Hide forecast</button><small id="mode"></small><button id="full">Fullscreen</button></div>
 </section>
 <section>
-<div class="row"><div><h2>BrightSign package</h2><small id="filename"></small></div><button id="save">Save design</button><button class="primary" id="download" form="settings">Download ZIP</button></div>
+<div class="row"><div><h2>BrightSign HTML5</h2><small id="filename"></small></div><button id="save">Save design</button><button class="primary" id="download" form="settings">Download ZIP</button></div>
 <p role="status" id="status"></p>
 </section>
 <details><summary>How to use the ZIP</summary>
@@ -170,4 +170,5 @@ Sunday   Closed</textarea></label>
 </div>
 </main>
 <script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js"></script><script src="studio.js"></script><script src="editor.js"></script>
-</body></html>
+<script src="dashboard.js"></script></body></html>
+
