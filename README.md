@@ -23,3 +23,9 @@ Combine up to ten widgets in the multi-widget canvas. Drag categories onto the p
 Import ZIP reopens an entire design. Export profile creates a portable branded template. Import it and choose Brand profiles → Save to reuse those colors, logo and font in another browser.
 
 Check ZIP inspects local references and flags network and playback requirements. Confirm nested HTML playback on the target BrightSign player.
+
+### v1.3.0-beta
+
+Drag any layer past the canvas edges, including full-screen layers. Negative offsets crop the left or top. Resize to 200% and use Fit inside or Fill canvas to recover. A 3% strip remains reachable. Exported layouts retain the crop.
+
+Eight editable templates cover school events, scores, market snapshots, menus, manual notices, social posts, recognition and room schedules. Enter content directly using the field examples. These displays use the supplied text and figures without live third-party integrations.

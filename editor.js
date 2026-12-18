@@ -1,3 +1,13 @@
+const boardTypes={
+  'School calendar':['This week','MON 08 | Science fair | Gym\nWED 10 | Parent night | 6 PM\nFRI 12 | Field day | 9 AM','Date | Event | Time or location'],
+  'Scoreboard':['Final • Basketball','Eagles | 74\nFalcons | 68','Team | Score. Enter two lines.'],
+  'Financial ticker':['Market snapshot','ABC | 124.30 | +1.4%\nXYZ | 86.70 | −0.6%\nQRS | 42.10 | +0.8%','Symbol | Price | Change. Sample figures are illustrative.'],
+  'Menu board':['The morning menu','Espresso | $3.00\nVanilla latte | $5.50\nCold brew | $4.25\nAlmond croissant | $4.50','Item | Price'],
+  'Emergency notice':['Safety notice','DRILL • Sample announcement\nFollow staff instructions.','Enter the approved notice. Manual display only.'],
+  'Social display':['Community updates','@ourteam | See you at Friday’s open house!\n@ourteam | Thank you to all our volunteers.','Account | Post. Rotates every 10 seconds.'],
+  'Employee recognition':['In the spotlight','Jordan Lee | Community outreach | Thank you for making everyone feel welcome.','Name | Role | Recognition. Rotates every 10 seconds.'],
+  'Room schedule':['Conference room A','09:00 | Team huddle | Operations\n11:30 | Planning | Marketing\n14:00 | Workshop | All staff','Time | Meeting | Organizer']
+};
 const kinds = {
   Weather: [], Clock: ['title','face','date','secondHand','military'],
   'Time & temperature':['secondHand','military'],
@@ -13,6 +23,10 @@ const defaults={
   Welcome:['Welcome','Please check in at the front desk'],
   'QR code':['Scan to learn more',''], 'Holiday & event':['Community day','Join us for music and food']
 };
+for(const [key,[title,message]] of Object.entries(boardTypes)){
+  kinds[key]=['title','message'];
+  defaults[key]=[title,message];
+}
 for (const name in kinds) $('kind').add(new Option(name,name));
 const value=id=>$(id).value;
 const weather=()=>['Weather','Time & temperature'].includes(value('kind'));
@@ -40,6 +54,11 @@ function syncControls(){
     previousKind=kind;
     if(!isWeather) cancelSearch();
   }
+  const boardInfo=boardTypes[kind];
+  $('messageLabel').textContent=boardInfo?'Display content':'Message';
+  $('formatHelp').textContent=boardInfo?boardInfo[2]+' One entry per line. Content is entered manually.':'';
+  $('message').rows=boardInfo?7:4;
+  $('message').required=!!boardInfo;
   visible('template',isWeather);
   visible('weather',isWeather);
   visible('play',isWeather);
@@ -47,7 +66,7 @@ function syncControls(){
   visible('photoField',photo || !isWeather);
   visible('shade',isWeather && value('template')==='Photo + glass');
   visible('transparent',!isWeather);
-  visible('accent',kind==='Clock' && value('face')!=='Digital');
+  visible('accent',!!boardInfo || (kind==='Clock' && value('face')!=='Digital'));
   $('removePhoto').hidden=!uploads.photo || $('photoField').hidden;
   visible('radius',isWeather && !['Transparent','Clear photo','Depth blur'].includes(value('template')));
   for(const id of ['opacity','crop','vertical','blur','contrast']) visible(id,photo || !isWeather);
@@ -110,6 +129,7 @@ function eventTime(target,zone){
 function build(preview){
   const c=projectSettings();
   const isWeather=weather();
+  if(boardTypes[c.kind] && !preview && !c.message.trim())throw Error('Enter display content for '+c.kind);
   const result=isWeather?weatherBuild(preview):{'Manrope.ttf':files['Manrope.ttf'],'Manrope-LICENSE.txt':files['Manrope-LICENSE.txt']};
   let html=isWeather?(preview?result:fflate.strFromU8(result['index.html'])):'';
   let css='';

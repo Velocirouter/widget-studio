@@ -48,6 +48,84 @@ function display(config) {
     }
     return;
   }
+  const boardKinds=['School calendar','Scoreboard','Financial ticker','Menu board','Emergency notice','Social display','Employee recognition','Room schedule'];
+  if(boardKinds.includes(config.kind)){
+    const rows=config.message.split('\n').filter(line=>line.trim()).map(line=>line.split('|').map(cell=>cell.trim()));
+    const accent=config.accent;
+    add('style',`
+      .panel{width:88%;max-width:150vmin;text-align:left}
+      .panel h1{margin:0 0 4vmin;border-left:1vmin solid ${accent};padding-left:2.5vmin}
+      .entry{display:flex;align-items:center;justify-content:space-between;gap:3vmin;padding:2vmin 0;border-bottom:1px solid #ffffff40}
+      .entry strong{color:${accent};min-width:16%;font-variant-numeric:tabular-nums}
+      .entry span{flex:1}
+      .entry small{text-align:right;font-size:.8em}
+      .score{display:flex;justify-content:center;text-align:center}
+      .score section{flex:1;padding:3vmin;border-top:1vmin solid ${accent};background:#879aba25}
+      .score section+section{border-left:1px solid #98abc2}
+      .score b{display:block;font-size:21vmin;font-variant-numeric:tabular-nums}
+      .feature{background:#869abb20;padding:5vmin;border-radius:2vmin}
+      .feature strong{display:block;color:${accent};font-size:6vmin}
+      .feature p{margin:2vmin 0 0}
+      .notice{border:1vmin solid ${accent};padding:5vmin;text-align:center}
+      .notice h1{border:0;padding:0;color:${accent};font-size:8vmin}
+      .market{font-variant-numeric:tabular-nums;font-size:6vmin;top:48%}
+      .market strong{color:${accent}}
+    `,document.head);
+    const panel=add('div','');
+    panel.className='panel';
+    if(config.title)add('h1',config.title,panel);
+    if(config.kind==='Emergency notice'){
+      panel.classList.add('notice');
+      add('div',config.message,panel);
+      return;
+    }
+    if(!rows.length)return;
+    if(config.kind==='Financial ticker'){
+      panel.style.marginBottom='20vmin';
+      const tape=add('div','');
+      tape.className='ticker market';
+      for(const [symbol,price,change] of rows){
+        add('strong',symbol+'   ',tape);
+        add('span',[price,change].filter(Boolean).join('   ')+'        ',tape);
+      }
+      tape.style.animationDelay='-4s';
+      tape.style.animationDuration=Math.max(18,tape.textContent.length/6)+'s';
+      return;
+    }
+    const capacity=config.kind==='Scoreboard'?2:['Social display','Employee recognition'].includes(config.kind)?1:5;
+    const content=add('div','',panel);
+    let offset=0;
+    function page(){
+      content.replaceChildren();
+      for(const [first,second,third] of rows.slice(offset,offset+capacity)){
+        if(capacity===2){
+          content.className='score';
+          const team=add('section',first,content);
+          add('b',second||'0',team);
+        }else if(capacity===1){
+          content.className='feature';
+          add('strong',first,content);
+          if(second)add('p',second,content);
+          if(third)add('p',third,content);
+        }else{
+          const line=add('div','',content);
+          line.className='entry';
+          if(config.kind==='Menu board'){
+            add('span',first,line);
+            add('strong',second||'',line);
+          }else{
+            add('strong',first,line);
+            add('span',second||'',line);
+            add('small',third||'',line);
+          }
+        }
+      }
+      offset=offset+capacity>=rows.length?0:offset+capacity;
+    }
+    page();
+    if(rows.length>capacity)setInterval(page,10000);
+    return;
+  }
   if (config.title) add('h1',config.title);
   if (config.kind === 'Clock') {
     const face = config.face;
@@ -139,3 +217,4 @@ function display(config) {
   }
   add('div',config.kind==='Business hours'?config.schedule:config.message);
 }
+

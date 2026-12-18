@@ -11,7 +11,7 @@ $('tools').append($('gallery'),$('library'),$('import'));
 $('kind').parentElement.classList.add('kindField');
 document.querySelector('#preview h2').id='currentName';
 const categoryButtons=new Map();
-const symbols=['☁','◷','◴','◔','▦','≋','◁','✳','▩','✦'];
+const symbols=['☁','◷','◴','◔','▦','≋','◁','✳','▩','✦','▥','◉','↗','☰','⚠','◌','★','▤'];
 for(const [index,name] of Object.keys(kinds).entries()){
   const button=document.createElement('button');
   const mark=document.createElement('span');

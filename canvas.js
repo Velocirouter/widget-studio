@@ -2,6 +2,14 @@ let layers=[], active=0, customFont=null;
 const sizeKeys=['size','width','height'];
 const blankRect=()=>({x:0,y:0,w:100,h:100});
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// Keep a small grab area visible while allowing the rest of a layer to bleed offscreen.
+function constrain(r){
+  r.w=clamp(r.w,8,200);
+  r.h=clamp(r.h,8,200);
+  r.x=clamp(r.x,3-r.w,97);
+  r.y=clamp(r.y,3-r.h,97);
+  return r;
+}
 function layerState(){
   return {fields:config(),photo:uploads.photo,logo:uploads.logo,lightness,font:customFont};
 }
@@ -109,8 +117,9 @@ function addWidget(kind,x=76,y=82){
   const fields={...initial,kind,zone:value('zone'),transparent:true,template:'Transparent'};
   for(const id of [...sizeKeys,'station','place','lat','lon'])fields[id]=value(id);
   if(defaults[kind])[fields.title,fields.message]=defaults[kind];
+  if(boardTypes[kind])fields.transparent=false;
   const w=kind==='Clock'?28:55,h=kind==='Clock'?33:38;
-  const rect={w,h,x:clamp(x-w/2,0,100-w),y:clamp(y-h/2,0,100-h)};
+  const rect=constrain({w,h,x:x-w/2,y:y-h/2});
   layers.push({fields,rect,lightness:.5});
   selectLayer(layers.length-1);
 }
@@ -125,12 +134,26 @@ $('addLayer').onclick=()=>{
 };
 $('duplicate').onclick=()=>{
   const copy=layers[active],r=copy.rect;
-  layers.push({...copy,rect:{...r,x:Math.min(100-r.w,r.x+3),y:Math.min(100-r.h,r.y+4)}});
+  layers.push({...copy,rect:constrain({...r,x:r.x+3,y:r.y+4})});
   selectLayer(layers.length-1);
 };
 $('removeLayer').onclick=()=>{
   layers.splice(active,1);
   selectLayer(Math.min(active,layers.length-1));
+};
+$('bringInside').onclick=()=>{
+  const r={...layers[active].rect};
+  const factor=Math.min(1,100/r.w,100/r.h);
+  r.w*=factor;
+  r.h*=factor;
+  r.x=clamp(r.x,0,100-r.w);
+  r.y=clamp(r.y,0,100-r.h);
+  layers[active]={...layers[active],rect:r};
+  update();
+};
+$('fillStage').onclick=()=>{
+  layers[active]={...layers[active],rect:blankRect()};
+  update();
 };
 $('solo').onclick=()=>{layers=[];active=0;update()};
 function reorder(delta){
@@ -159,9 +182,8 @@ for(const [key,label] of Object.entries({x:'Left %',y:'Top %',w:'Width %',h:'Hei
   input.onchange=()=>{
     const r={...layers[active].rect};
     const amount=Number(input.value);
-    if(key==='x'||key==='y')r[key]=clamp(amount,0,100-r[key==='x'?'w':'h']);
-    else r[key]=clamp(amount,8,100-r[key==='w'?'x':'y']);
-    layers[active]={...layers[active],rect:r};
+    r[key]=amount;
+    layers[active]={...layers[active],rect:constrain(r)};
     update();
   };
   field.append(input);
@@ -175,6 +197,8 @@ stage.ondrop=e=>{
 };
 function position(el,r){
   Object.assign(el.style,{left:r.x+'%',top:r.y+'%',width:r.w+'%',height:r.h+'%'});
+  el.lastChild.style.right=Math.max(0,100*(r.x+r.w-100)/r.w)+'%';
+  el.lastChild.style.bottom=Math.max(0,100*(r.y+r.h-100)/r.h)+'%';
 }
 function renderPreview(){
   if(!layers.length){$('screen').srcdoc=build(true);return}
@@ -204,7 +228,6 @@ board.onpointerdown=e=>{
   const i=[...board.children].indexOf(box);
   if(i<0||i>=layers.length)return;
   if(i!==active)selectLayer(i,false);
-  if(e.target.tagName!=='SPAN' && layers[i].rect.w===100 && layers[i].rect.h===100)return;
   board.setPointerCapture(e.pointerId);
   gesture={box,start:layers[i].rect,x:e.clientX,y:e.clientY,resize:e.target.tagName==='SPAN'};
 };
@@ -215,13 +238,13 @@ board.onpointermove=e=>{
   const dx=100*(e.clientX-gesture.x)/board.clientWidth;
   const dy=100*(e.clientY-gesture.y)/board.clientHeight;
   if(gesture.resize){
-    r.w=clamp(r.w+dx,8,100-r.x);
-    r.h=clamp(r.h+dy,8,100-r.y);
+    r.w+=dx;
+    r.h+=dy;
   }else{
-    r.x=clamp(r.x+dx,0,100-r.w);
-    r.y=clamp(r.y+dy,0,100-r.h);
+    r.x+=dx;
+    r.y+=dy;
   }
-  layers[active]={...layers[active],rect:r};
+  layers[active]={...layers[active],rect:constrain(r)};
   position(gesture.box,r);
 };
 board.onlostpointercapture=()=>{
@@ -272,6 +295,7 @@ function packageDesign(){
       if(!required.includes(el.id))continue;
       const test=el.cloneNode(true);
       test.disabled=false;
+      if(el.id==='message')test.required=!!boardTypes[c.kind];
       test.value=c[el.id];
       if(!test.checkValidity())throw Error('Layer '+(i+1)+' needs a valid '+el.id+'.');
     }
@@ -311,7 +335,7 @@ async function restore(bytes){
   }});
   const loaded=[];
   for(const [i,{rect}] of list.entries()){
-    if(!rect||![rect.x,rect.y,rect.w,rect.h].every(Number.isFinite)||rect.w<8||rect.h<8||rect.x<0||rect.y<0||rect.x+rect.w>100.001||rect.y+rect.h>100.001)throw Error('Invalid layer position.');
+    if(!rect||![rect.x,rect.y,rect.w,rect.h].every(Number.isFinite)||rect.w<8||rect.h<8||rect.w>200||rect.h>200||rect.x>97||rect.y>97||rect.x+rect.w<2.999||rect.y+rect.h<2.999)throw Error('Invalid layer position.');
     const prefix=manifest?'layer-'+(i+1)+'/':'';
     const data={};
     for(const [key,part] of Object.entries(parts))if(key.startsWith(prefix))data[key.slice(prefix.length)]=part;
@@ -437,3 +461,4 @@ if(location.hash==='#canvas'){
   startCanvas();
   addWidget('Clock',81,82);
 }
+
