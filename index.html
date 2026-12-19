@@ -64,9 +64,9 @@ dialog::backdrop{background:#06172c99}
 #preview .row,.bar{flex-wrap:wrap}
 @media(max-width:550px){.bar{height:auto;padding:10px 0}.brand{font-size:17px}.bar button{padding:7px}.row{gap:6px}}
 </style>
-<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="canvas.css?v=140"></head>
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="canvas.css?v=150"></head>
 <body>
-<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.4.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
+<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.5.0-beta</small></div><div class="row"><button id="manage" class="primary">Live widgets</button><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
 <dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="cards"></div></dialog>
 <main>
 <form id="settings">
@@ -90,7 +90,7 @@ dialog::backdrop{background:#06172c99}
 <button id="health" type="button">Check station freshness</button><p id="report"></p>
 <p>Use U.S. coordinates for weather.</p></div>
 <details id="sources"><summary>Live content</summary>
- <label><input id="remote" type="checkbox"> Update from a feed</label>
+ <button type="button" id="createLive">Manage in Studio</button><label><input id="remote" type="checkbox"> Update from a feed</label>
  <div id="connection">
  <p>Use a public HTTPS CSV or JSON file that allows cross-origin reads. Anyone with the link can read its contents.</p>
  <label>Feed URL<input type="url" id="source" placeholder="https://…" maxlength="1800" required pattern="https://.+"></label>
@@ -157,7 +157,7 @@ Sunday   Closed</textarea></label>
 <button id="center" type="button">Reset position</button>
 </details>
 <details open id="play"><summary>Weather &amp; playback</summary>
-<label><input id="animated" type="checkbox"> Animate weather icons</label><label>Units<select id="unit"><option>°F</option><option>°C</option></select></label>
+<label><input id="animated" type="checkbox"> Animate weather icons</label><label>Preview conditions<select id="sampleSky"><option>Mostly Cloudy</option><option>Sunny</option><option>Partly Sunny</option><option>Cloudy</option><option>Rain</option><option>Snow</option><option>Rain and Snow</option><option>Thunderstorms</option><option>Sleet</option><option>Fog</option><option>Windy</option><option>Clear Night</option></select></label><label>Units<select id="unit"><option>°F</option><option>°C</option></select></label>
 <label><input type="checkbox" id="clock"> Add time and date</label>
 <label><input type="checkbox" id="showFeels" checked> Feels like</label>
 <label><input type="checkbox" id="showHumidity" checked> Humidity</label>
@@ -192,7 +192,7 @@ Sunday   Closed</textarea></label>
 </details>
 </div>
 </main>
-<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js?v=140"></script><script src="studio.js?v=140"></script><script src="feeds.js?v=140"></script><script src="editor.js?v=140"></script>
-<script src="dashboard.js?v=140"></script><script src="canvas.js?v=140"></script></body></html>
+<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js?v=150"></script><script src="studio.js?v=150"></script><script src="feeds.js?v=150"></script><script src="motion.js?v=150"></script><script src="typefaces.js?v=150"></script><script>for(const name of Object.keys(typefaces)) document.getElementById("font").add(new Option(name,name))</script><script src="editor.js?v=150"></script>
+<script src="dashboard.js?v=150"></script><script src="canvas.js?v=150"></script><script src="manager.js?v=150"></script></body></html>
 
 

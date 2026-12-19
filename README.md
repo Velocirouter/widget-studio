@@ -37,3 +37,11 @@ Open Live content on a board, Welcome, Announcement or Business hours. Enable Up
 See [demo.csv](demo.csv) for row formats. JSON arrays of objects with the same keys work too. The first matching row controls the title and enabled flag. Set enabled to off to pause changes and on to resume. Checks continue during a pause. Uncheck the option and reinstall for zero feed checks. Weather and RSS operate independently.
 
 A failed check keeps the last display. On restart, the player tries saved data less than 24 hours old if storage is available, then falls back to packaged text. Use small files under 100 KB. Each enabled widget checks independently. At 15 minutes, budget 2,880 checks per 30 days of continuous playback plus restarts and network overhead.
+
+## 1.5.0 beta — Live widgets dashboard
+
+Choose a supported widget, then Live content → Manage in Studio. Save a local draft or connect a separate public GitHub repository initialized with a README and main branch. Use a fine-grained token limited to Contents read/write on that repository only. Enter it only in the dashboard, never in a widget. Disconnect after editing. Drafts are local to your browser. Published content has public history. Never put private information in either.
+
+Publish the widget, choose Use in editor, then install the exported ZIP once. Open Live widgets, connect, select the ID and publish new text whenever needed. A paused widget keeps checking for a resume. The dashboard reports publication, not player connectivity. Allow for GitHub caching and player polling. Existing CSV widgets require a one-time migration and ZIP replacement. Styling and layout changes require a new export.
+
+Weather previews offer 12 sample conditions. Animation is optional and respects reduced motion. Ten additional Latin variable fonts from Fontsource ship with their licenses in typefaces.js. Exports include the selected font and license. No external font requests are needed.

@@ -84,8 +84,8 @@ function weatherBuild(preview) {
   if (preview && !live) {
     const sample = `
       byId('temp').textContent='72°F';
-      byId('condition').textContent='Mostly Cloudy';
-      drawIcon(byId('icon'),'Cloudy');
+      byId('condition').textContent=${JSON.stringify($('sampleSky').value)};
+      drawIcon(byId('icon'),byId('condition').textContent);
       byId('feels').textContent='73°F';
       byId('today').textContent='58°F / 76°F';
       byId('humidity').textContent='62%';
@@ -93,7 +93,7 @@ function weatherBuild(preview) {
       hourly = Array.from({length: 120}, (_,i) => ({
         startTime: new Date(Date.now()+i*3600000).toISOString(),
         temperature: 60+Math.round(8*Math.sin(i/4))+Math.floor(i/24),
-        temperatureUnit: 'F', shortForecast: ['Sunny','Cloudy','Rain','Sunny'][Math.floor(i/24)%4]
+        temperatureUnit: 'F', shortForecast: ['Sunny','Partly Sunny','Rain','Snow'][Math.floor(i/24)%4]
       }));
       renderForecast();
       document.querySelector('main').classList.toggle('expanded', ${expanded});

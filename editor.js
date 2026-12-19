@@ -30,7 +30,7 @@ for(const [key,[title,message]] of Object.entries(boardTypes)){
 for (const name in kinds) $('kind').add(new Option(name,name));
 const value=id=>$(id).value;
 const weather=()=>['Weather','Time & temperature'].includes(value('kind'));
-const controls=[...form.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file' && !['nearby','search'].includes(el.id));
+const controls=[...form.querySelectorAll('input,select,textarea')].filter(el=>el.type!=='file' && !['nearby','search','sampleSky'].includes(el.id));
 let live=false;
 let lightness=.5;
 let previousKind='';
@@ -55,7 +55,7 @@ function syncControls(){
     if(!isWeather) cancelSearch();
   }
   const boardInfo=boardTypes[kind];
-  syncFeed(kind);
+  syncFeed(kind); $('sampleSky').parentElement.hidden=!isWeather||live;
   $('messageLabel').textContent=boardInfo?'Display content':'Message';
   $('formatHelp').textContent=boardInfo?boardInfo[2]+' One entry per line.':'';
   $('message').rows=boardInfo?7:4;

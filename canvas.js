@@ -264,7 +264,19 @@ board.ondragstart=e=>e.preventDefault();
 form.addEventListener('reset',()=>{layers=[];active=0;customFont=null});
 function decorate(html,c,preview,bundle){
   let styles='';
-  if(c.animated && weather())styles+='@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}} @media(prefers-reduced-motion:no-preference){canvas{animation:drift 4s ease-in-out infinite}#week canvas{animation-duration:5s}}';
+  if(weather()){
+    const start=html.indexOf('function drawIcon('),end=html.indexOf('function measure(',start);
+    if(start>=0&&end>start)html=html.slice(0,start)+drawIcon.toString().replace('ANIMATE_ICONS',String(!!c.animated))+'\n  '+html.slice(end);
+  }
+  if(!customFont && Object.hasOwn(typefaces,c.font)){
+    const [data,license]=typefaces[c.font];
+    const path=preview?'data:font/woff2;base64,'+data:'studio.woff2';
+    styles+="@font-face{font-family:StudioFace;src:url('"+path+"');font-weight:100 900}body,main,main *{font-family:StudioFace,Manrope,sans-serif!important}";
+    if(!preview){
+      bundle['studio.woff2']=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      bundle['studio-LICENSE.txt']=fflate.strToU8(license);
+    }
+  }
   if(customFont){
     const path=preview?customFont.url:customFont.name;
     styles+="@font-face{font-family:StudioCustom;src:url('"+path+"')}body,main,main *{font-family:StudioCustom,Manrope,sans-serif!important}";
