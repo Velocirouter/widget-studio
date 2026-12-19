@@ -52,7 +52,7 @@ function display(config) {
   if(boardKinds.includes(config.kind)){
     const rows=config.message.split('\n').filter(line=>line.trim()).map(line=>line.split('|').map(cell=>cell.trim()));
     const accent=config.accent;
-    add('style',`
+    if(!document.getElementById('boardStyle'))add('style',`
       .panel{width:88%;max-width:150vmin;text-align:left}
       .panel h1{margin:0 0 4vmin;border-left:1vmin solid ${accent};padding-left:2.5vmin}
       .entry{display:flex;align-items:center;justify-content:space-between;gap:3vmin;padding:2vmin 0;border-bottom:1px solid #ffffff40}
@@ -70,7 +70,7 @@ function display(config) {
       .notice h1{border:0;padding:0;color:${accent};font-size:8vmin}
       .market{font-variant-numeric:tabular-nums;font-size:6vmin;top:48%}
       .market strong{color:${accent}}
-    `,document.head);
+    `,document.head).id='boardStyle';
     const panel=add('div','');
     panel.className='panel';
     if(config.title)add('h1',config.title,panel);
@@ -123,7 +123,10 @@ function display(config) {
       offset=offset+capacity>=rows.length?0:offset+capacity;
     }
     page();
-    if(rows.length>capacity)setInterval(page,10000);
+    if(rows.length>capacity){
+      const rotation=setInterval(page,10000);
+      return ()=>clearInterval(rotation);
+    }
     return;
   }
   if (config.title) add('h1',config.title);

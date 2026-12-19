@@ -1,0 +1,16 @@
+id,title,content,enabled
+welcome,Welcome,Please check in at the front desk.,on
+news,Team update,Staff meeting Friday at 10 AM,on
+hours,Opening hours,Monday – Friday 8 AM – 5 PM,on
+hours,,Saturday 9 AM – Noon,on
+school,This week,MON | Science fair | Gym,on
+school,,FRI | Field day | 9 AM,on
+scores,Final,Eagles | 74,on
+scores,,Falcons | 68,on
+markets,Example prices,ABC | 12.40 | +1.2%,on
+menu,Café menu,Espresso | $3.00,on
+menu,,Vanilla latte | $5.50,on
+social,Community updates,@ourteam | Open house this Friday,on
+recognition,In the spotlight,Jordan Lee | Outreach | Thank you!,on
+room,Conference room A,09:00 | Team huddle | Operations,on
+notice,Practice notice,DRILL • Example signage only,on

@@ -14,3 +14,7 @@
 #preview #layers p{font-size:12px}
 @media(max-width:620px){#canvasBar button{padding:6px;font-size:11px}#board .selected span{width:22px;height:22px}}
 #rectangle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rectangle label{margin:0}#rectangle input{padding:7px}
+#stage,#board,#board>div,#board span,#stage iframe{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:none}
+#board>div{cursor:grab}#board>div:active{cursor:grabbing}
+#sources{padding:12px;border:1px solid #94a3b855;border-radius:12px;margin:12px 0}
+#connection button{margin:4px 0}#feedback{font-weight:600}

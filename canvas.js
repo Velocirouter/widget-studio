@@ -223,17 +223,20 @@ function renderPreview(){
 let gesture;
 board.onpointerdown=e=>{
   e.stopPropagation();
-  if(e.target===board)return;
+  if(e.target===board || !e.isPrimary || e.button!==0)return;
+  e.preventDefault();
   const box=e.target.closest('#board > div');
   const i=[...board.children].indexOf(box);
   if(i<0||i>=layers.length)return;
   if(i!==active)selectLayer(i,false);
+  for(const child of board.children)child.classList.toggle('selected',child===box);
   board.setPointerCapture(e.pointerId);
-  gesture={box,start:layers[i].rect,x:e.clientX,y:e.clientY,resize:e.target.tagName==='SPAN'};
+  gesture={id:e.pointerId,index:i,box,start:layers[i].rect,x:e.clientX,y:e.clientY,resize:e.target.tagName==='SPAN'};
 };
 board.onpointermove=e=>{
   e.stopPropagation();
-  if(!gesture)return;
+  if(!gesture || gesture.id!==e.pointerId || active!==gesture.index)return;
+  if(!(e.buttons&1))return finishGesture(e);
   const r={...gesture.start};
   const dx=100*(e.clientX-gesture.x)/board.clientWidth;
   const dy=100*(e.clientY-gesture.y)/board.clientHeight;
@@ -247,10 +250,17 @@ board.onpointermove=e=>{
   layers[active]={...layers[active],rect:constrain(r)};
   position(gesture.box,r);
 };
-board.onlostpointercapture=()=>{
+function finishGesture(e){
+  if(!gesture || (e.pointerId!==undefined && gesture.id!==e.pointerId))return;
+  const id=gesture.id;
   gesture=null;
+  if(board.hasPointerCapture(id))board.releasePointerCapture(id);
+  lastKey='';
   update();
-};
+}
+board.onpointerup=board.onpointercancel=board.onlostpointercapture=finishGesture;
+window.addEventListener('blur',finishGesture);
+board.ondragstart=e=>e.preventDefault();
 form.addEventListener('reset',()=>{layers=[];active=0;customFont=null});
 function decorate(html,c,preview,bundle){
   let styles='';
@@ -372,6 +382,8 @@ $('check').onclick=()=>{
       }
     }
     const all=layers.length?layers:[layerState()];
+    const feeds=all.filter(l=>supportsFeed(l.fields.kind)&&l.fields.remote);
+    if(feeds.length)report('Live content · '+feeds.length+' widget(s), '+feeds.reduce((sum,l)=>sum+43200/Number(l.fields.frequency),0).toLocaleString()+' scheduled checks per 30 days. Test feed access on the player.');
     report('✓ Root index.html and local assets found. '+all.length+' widget(s), '+(Object.values(data).reduce((n,b)=>n+b.length,0)/1e6).toFixed(2)+' MB before ZIP overhead.');
     if(all.some(l=>['Weather','Time & temperature'].includes(l.fields.kind)))report('Internet required for api.weather.gov.');
     if(all.some(l=>l.fields.kind==='News ticker'))report('Verify feed access and cross-origin support on the player.');

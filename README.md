@@ -29,3 +29,11 @@ Check ZIP inspects local references and flags network and playback requirements.
 Drag any layer past the canvas edges, including full-screen layers. Negative offsets crop the left or top. Resize to 200% and use Fit inside or Fill canvas to recover. A 3% strip remains reachable. Exported layouts retain the crop.
 
 Eight editable templates cover school events, scores, market snapshots, menus, manual notices, social posts, recognition and room schedules. Enter content directly using the field examples. These displays use the supplied text and figures without live third-party integrations.
+
+## 1.4.0 beta — optional live content
+
+Open Live content on a board, Welcome, Announcement or Business hours. Enable Update from a feed. Try Use demo feed or download the starter CSV and publish your own public HTTPS file with cross-origin reads enabled. Never include private or patient information. Choose an ID and check interval, then Test & load content to set the offline fallback. Export and install once. Edit the same file to change text or rows. Layout, source and interval changes require a new ZIP.
+
+See [demo.csv](demo.csv) for row formats. JSON arrays of objects with the same keys work too. The first matching row controls the title and enabled flag. Set enabled to off to pause changes and on to resume. Checks continue during a pause. Uncheck the option and reinstall for zero feed checks. Weather and RSS operate independently.
+
+A failed check keeps the last display. On restart, the player tries saved data less than 24 hours old if storage is available, then falls back to packaged text. Use small files under 100 KB. Each enabled widget checks independently. At 15 minutes, budget 2,880 checks per 30 days of continuous playback plus restarts and network overhead.

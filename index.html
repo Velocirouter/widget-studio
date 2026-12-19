@@ -64,9 +64,9 @@ dialog::backdrop{background:#06172c99}
 #preview .row,.bar{flex-wrap:wrap}
 @media(max-width:550px){.bar{height:auto;padding:10px 0}.brand{font-size:17px}.bar button{padding:7px}.row{gap:6px}}
 </style>
-<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="canvas.css"></head>
+<link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="canvas.css?v=140"></head>
 <body>
-<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.3.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
+<nav><div class="bar"><div class="brand"><span class="mark">◫</span>Widget Studio <small>v1.4.0-beta</small></div><div class="row"><button id="library">Saved</button><button id="import">Import ZIP</button><input hidden id="archive" type="file" accept=".zip"><button form="settings" type="reset">Reset</button></div></div></nav>
 <dialog id="dialog"><div class="row"><h2 id="heading"></h2><button id="close">Close</button></div><div id="cards"></div></dialog>
 <main>
 <form id="settings">
@@ -89,7 +89,21 @@ dialog::backdrop{background:#06172c99}
 <label id="nearbyField" hidden>Nearby stations<select id="nearby"></select></label>
 <button id="health" type="button">Check station freshness</button><p id="report"></p>
 <p>Use U.S. coordinates for weather.</p></div>
-<div id="content">
+<details id="sources"><summary>Live content</summary>
+ <label><input id="remote" type="checkbox"> Update from a feed</label>
+ <div id="connection">
+ <p>Use a public HTTPS CSV or JSON file that allows cross-origin reads. Anyone with the link can read its contents.</p>
+ <label>Feed URL<input type="url" id="source" placeholder="https://…" maxlength="1800" required pattern="https://.+"></label>
+ <label>Widget ID<input id="channel" pattern="[a-zA-Z0-9_\x2D]{1,48}" maxlength="48" required value="welcome"></label>
+ <label>Check for changes<select id="frequency"><option value="5">Every 5 minutes</option><option value="15" selected>Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="360">Every 6 hours</option></select></label>
+ <button type="button" id="testSource">Test &amp; load content</button>
+ <button type="button" id="example">Use demo feed</button>
+ <p id="feedback" role="status"></p>
+ <button type="button" id="starter">Download starter CSV</button>
+ <p>Import the starter into Google Sheets. Choose File → Share → Publish to web, select the tab and CSV, then paste its published link above. Keep the same ID when editing rows. The first title is used.</p>
+ <p>Set enabled to off in the first row for an ID to freeze its content. Players keep checking until you set it back to on. To stop checks entirely, uncheck Update from a feed and reinstall the ZIP.</p><p>Test loads the current rows into your local fallback. The exported player checks automatically. Publishing and caching can delay updates.</p>
+ </div></details>
+ <div id="content">
 <label id="titleLabel">Heading<input id="title" maxlength="90"></label>
 <label><span id="messageLabel">Message</span><textarea rows="4" maxlength="600" id="message"></textarea><small id="formatHelp"></small></label>
 <label>Business hours · one line per day<textarea id="schedule" rows="7">Monday – Friday   8 AM – 5 PM
@@ -178,7 +192,7 @@ Sunday   Closed</textarea></label>
 </details>
 </div>
 </main>
-<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js?v=130"></script><script src="studio.js?v=130"></script><script src="editor.js?v=130"></script>
-<script src="dashboard.js?v=130"></script><script src="canvas.js?v=130"></script></body></html>
+<script src="fflate.js"></script><script src="assets.js"></script><script src="qr.js"></script><script src="runtime.js?v=140"></script><script src="studio.js?v=140"></script><script src="feeds.js?v=140"></script><script src="editor.js?v=140"></script>
+<script src="dashboard.js?v=140"></script><script src="canvas.js?v=140"></script></body></html>
 
 

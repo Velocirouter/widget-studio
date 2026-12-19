@@ -3,7 +3,7 @@ const boardTypes={
   'Scoreboard':['Final • Basketball','Eagles | 74\nFalcons | 68','Team | Score. Enter two lines.'],
   'Financial ticker':['Market snapshot','ABC | 124.30 | +1.4%\nXYZ | 86.70 | −0.6%\nQRS | 42.10 | +0.8%','Symbol | Price | Change. Sample figures are illustrative.'],
   'Menu board':['The morning menu','Espresso | $3.00\nVanilla latte | $5.50\nCold brew | $4.25\nAlmond croissant | $4.50','Item | Price'],
-  'Emergency notice':['Safety notice','DRILL • Sample announcement\nFollow staff instructions.','Enter the approved notice. Manual display only.'],
+  'Emergency notice':['Safety notice','DRILL • Sample announcement\nFollow staff instructions.','Enter the approved notice. Use a manually verified notice.'],
   'Social display':['Community updates','@ourteam | See you at Friday’s open house!\n@ourteam | Thank you to all our volunteers.','Account | Post. Rotates every 10 seconds.'],
   'Employee recognition':['In the spotlight','Jordan Lee | Community outreach | Thank you for making everyone feel welcome.','Name | Role | Recognition. Rotates every 10 seconds.'],
   'Room schedule':['Conference room A','09:00 | Team huddle | Operations\n11:30 | Planning | Marketing\n14:00 | Workshop | All staff','Time | Meeting | Organizer']
@@ -55,8 +55,9 @@ function syncControls(){
     if(!isWeather) cancelSearch();
   }
   const boardInfo=boardTypes[kind];
+  syncFeed(kind);
   $('messageLabel').textContent=boardInfo?'Display content':'Message';
-  $('formatHelp').textContent=boardInfo?boardInfo[2]+' One entry per line. Content is entered manually.':'';
+  $('formatHelp').textContent=boardInfo?boardInfo[2]+' One entry per line.':'';
   $('message').rows=boardInfo?7:4;
   $('message').required=!!boardInfo;
   visible('template',isWeather);
@@ -101,16 +102,18 @@ $('center').onclick=()=>{ $('x').value=$('y').value=0; update(); };
 $('live').onclick=()=>{live=!live;update()};
 let drag;
 $('stage').onpointerdown=e=>{
+  if(layers.length || !e.isPrimary || e.button!==0)return;
+  e.preventDefault();
   $('stage').setPointerCapture(e.pointerId);
-  drag=[e.clientX,e.clientY,+value('x'),+value('y')];
+  drag=[e.clientX,e.clientY,+value('x'),+value('y'),e.pointerId];
 };
 $('stage').onpointermove=e=>{
-  if(!drag)return;
+  if(!drag||drag[4]!==e.pointerId)return;
   $('x').value=drag[2]+100*(e.clientX-drag[0])/$('stage').clientWidth;
   $('y').value=drag[3]+100*(e.clientY-drag[1])/$('stage').clientHeight;
   update();
 };
-$('stage').onlostpointercapture=()=>{drag=null};
+$('stage').onpointerup=$('stage').onpointercancel=$('stage').onlostpointercapture=e=>{if(drag&&drag[4]===e.pointerId)drag=null};window.addEventListener('blur',()=>{drag=null});
 function config(){
   return Object.fromEntries(controls.map(el=>[el.id,el.type==='checkbox'?el.checked:el.value]));
 }
@@ -199,7 +202,12 @@ function build(preview){
   if(c.contrast && (html.includes('class="photo"'))){
     css+='body::after{content:"";position:fixed;inset:0;background:rgba(0,10,24,'+darkness+')}main{position:relative;z-index:1;text-shadow:0 .2vmin .65vmin #031323}';
   }
-  const script='('+display.toString()+')('+JSON.stringify(c).replaceAll('<','\\u003c')+');';
+  const literal=JSON.stringify(c).replaceAll('<','\\u003c');
+  let script='('+display.toString()+')('+literal+');';
+  if(c.remote && !preview){
+    validateSource(c);
+    script=[readContent,getContent,connectContent,display].map(fn=>fn.toString()).join('\n')+'\nconnectContent('+literal+',display);';
+  }
   html=html.replace('</style>',()=>css+'</style>').replace('</body>',()=>'<script>'+script+'</script></body>');
   html=decorate(html,c,preview,result);
   if(preview)return html;
@@ -208,6 +216,11 @@ function build(preview){
 }
 function projectSettings(){
   const c=config();
+  if(!supportsFeed(c.kind) || !c.remote){
+    c.remote=false;
+    c.source='';
+    c.channel='welcome';
+  }
   for(const id of ['feed','message','title','schedule','url','target']){
     if(!kinds[c.kind].includes(id))c[id]=initial[id];
   }
@@ -273,6 +286,7 @@ async function decodeWidget(bytes){
   const {settings,images,version}=parts['widget.json']?JSON.parse(fflate.strFromU8(parts['widget.json'])):legacyProject(parts);
   if(version!==1 || !settings || !images)throw Error('Unsupported project.');
   const next={};
+  for(const id of ['remote','source','frequency','channel'])if(settings[id]===undefined)settings[id]=initial[id];
   if(settings.animated===undefined)settings.animated=false;
   for(const el of controls){
     const raw=settings[el.id];
